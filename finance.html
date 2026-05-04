@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinançasFácil — Controle Financeiro</title>
+  <link rel="stylesheet" href="finance.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">💰</span>
+      <span class="logo-text">FinançasFácil</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="transactions">
+        <span class="nav-icon">📋</span> Transações
+      </button>
+      <button class="nav-item" data-view="reports">
+        <span class="nav-icon">📈</span> Relatórios
+      </button>
+      <button class="nav-item" data-view="connect">
+        <span class="nav-icon">🏦</span> Conectar Banco
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Overlay for mobile sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Main -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰</button>
+      <div class="topbar-right">
+        <span class="month-selector">
+          <button id="prevMonth" class="month-btn">‹</button>
+          <span id="currentMonth">Maio 2026</span>
+          <button id="nextMonth" class="month-btn">›</button>
+        </span>
+        <button class="btn-add" id="btnAddTransaction">+ Nova Transação</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- ===== DASHBOARD VIEW ===== -->
+      <div class="view active" id="view-dashboard">
+        <h1 class="view-title">Dashboard</h1>
+
+        <div class="cards-grid">
+          <div class="card card--balance">
+            <div class="card-label">Saldo Total</div>
+            <div class="card-value" id="totalBalance">R$ 0,00</div>
+            <div class="card-sub" id="balanceSub">Todas as contas</div>
+          </div>
+          <div class="card card--income">
+            <div class="card-label">Entradas no Mês</div>
+            <div class="card-value green" id="monthIncome">R$ 0,00</div>
+            <div class="card-sub" id="incomeSub">0 transações</div>
+          </div>
+          <div class="card card--expense">
+            <div class="card-label">Saídas no Mês</div>
+            <div class="card-value red" id="monthExpense">R$ 0,00</div>
+            <div class="card-sub" id="expenseSub">0 transações</div>
+          </div>
+          <div class="card card--saving">
+            <div class="card-label">Economia do Mês</div>
+            <div class="card-value" id="monthSaving">R$ 0,00</div>
+            <div class="card-sub" id="savingPercent">0% da renda</div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="chart-card">
+            <h3>Gastos por Categoria</h3>
+            <div class="chart-container">
+              <canvas id="categoryChart"></canvas>
+            </div>
+            <div id="categoryLegend" class="category-legend"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Fluxo — Últimos 6 Meses</h3>
+            <div class="chart-container">
+              <canvas id="flowChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h3>Últimas Transações</h3>
+            <button class="link-btn" data-view="transactions">Ver todas →</button>
+          </div>
+          <div id="recentTransactions" class="transaction-list"></div>
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon">🧾</div>
+            <p>Nenhuma transação ainda.</p>
+            <button class="btn-add" id="btnEmptyAdd">+ Adicionar primeira transação</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TRANSACTIONS VIEW ===== -->
+      <div class="view" id="view-transactions">
+        <div class="view-header">
+          <h1 class="view-title">Transações</h1>
+          <button class="btn-add" id="btnAddTransaction2">+ Nova Transação</button>
+        </div>
+
+        <div class="filters-bar">
+          <input type="text" class="filter-input" id="searchInput" placeholder="Buscar descrição ou categoria..." />
+          <select class="filter-select" id="filterType">
+            <option value="">Tipo: Todos</option>
+            <option value="income">Entradas</option>
+            <option value="expense">Saídas</option>
+          </select>
+          <select class="filter-select" id="filterCategory">
+            <option value="">Categoria: Todas</option>
+          </select>
+        </div>
+
+        <div id="allTransactions" class="transaction-list"></div>
+        <div id="emptyStateAll" class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <p>Nenhuma transação encontrada.</p>
+        </div>
+      </div>
+
+      <!-- ===== REPORTS VIEW ===== -->
+      <div class="view" id="view-reports">
+        <h1 class="view-title">Relatórios</h1>
+
+        <div class="charts-row charts-row--single">
+          <div class="chart-card chart-card--wide">
+            <h3>Entradas vs Saídas — Últimos 12 Meses</h3>
+            <div class="chart-container chart-container--tall">
+              <canvas id="monthlyReport"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h3>Breakdown por Categoria (total geral)</h3>
+          <div id="categoryBreakdown" class="category-breakdown-list"></div>
+        </div>
+      </div>
+
+      <!-- ===== CONNECT VIEW ===== -->
+      <div class="view" id="view-connect">
+        <h1 class="view-title">Conectar Banco</h1>
+
+        <div class="connect-grid">
+          <div class="connect-card">
+            <div class="connect-icon">📄</div>
+            <h3>Importar Extrato CSV</h3>
+            <p>Exporte o extrato do seu banco em CSV e importe aqui. Compatível com Nubank, Inter, Itaú, Bradesco e outros.</p>
+            <div class="csv-upload-area" id="csvUploadArea">
+              <input type="file" id="csvFile" accept=".csv,.ofx,.txt" hidden />
+              <div class="upload-content" id="uploadContent">
+                <span class="upload-icon">📂</span>
+                <p>Arraste o arquivo CSV aqui<br />ou clique para selecionar</p>
+                <button class="btn-secondary" id="btnSelectFile">Selecionar arquivo</button>
+              </div>
+            </div>
+            <div id="csvPreview"></div>
+          </div>
+
+          <div class="connect-card connect-card--info">
+            <div class="connect-icon">🏦</div>
+            <h3>Open Finance (Em breve)</h3>
+            <p>Conexão direta via <strong>Open Finance Brasil</strong> — regulado pelo Banco Central. Seus dados com segurança, sem senha.</p>
+            <ul class="bank-list">
+              <li>✅ Nubank</li>
+              <li>✅ Itaú</li>
+              <li>✅ Bradesco</li>
+              <li>✅ Banco do Brasil</li>
+              <li>✅ Inter</li>
+              <li>✅ C6 Bank</li>
+              <li>✅ Santander</li>
+              <li>✅ Caixa</li>
+            </ul>
+            <button class="btn-secondary" disabled>Em desenvolvimento</button>
+          </div>
+        </div>
+
+        <div class="section-card" style="margin-top:24px">
+          <h3>Como exportar CSV do seu banco?</h3>
+          <div class="how-to-grid">
+            <div class="how-to-card">
+              <strong>Nubank</strong>
+              <p>App → Perfil → Extratos e Relatórios → Exportar CSV</p>
+            </div>
+            <div class="how-to-card">
+              <strong>Banco Inter</strong>
+              <p>App → Extrato → Filtrar período → Exportar → CSV</p>
+            </div>
+            <div class="how-to-card">
+              <strong>Itaú</strong>
+              <p>Internet Banking → Extrato → Baixar → Excel/CSV</p>
+            </div>
+            <div class="how-to-card">
+              <strong>Bradesco</strong>
+              <p>Internet Banking → Extrato → Exportar → CSV</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===== MODAL: Nova / Editar Transação ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Nova Transação</h2>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="type-toggle">
+          <button class="type-btn active" data-type="expense">💸 Saída</button>
+          <button class="type-btn" data-type="income">💵 Entrada</button>
+        </div>
+        <div class="form-group">
+          <label for="txDescription">Descrição</label>
+          <input type="text" id="txDescription" placeholder="Ex: Almoço, Salário, Uber..." autocomplete="off" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txAmount">Valor (R$)</label>
+            <input type="number" id="txAmount" placeholder="0,00" min="0.01" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label for="txDate">Data</label>
+            <input type="date" id="txDate" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="txCategory">Categoria</label>
+          <select id="txCategory"></select>
+        </div>
+        <div class="form-group">
+          <label for="txNote">Nota (opcional)</label>
+          <input type="text" id="txNote" placeholder="Alguma observação..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btnCancel">Cancelar</button>
+        <button class="btn-primary-app" id="btnSaveTransaction">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="finance.js"></script>
+</body>
+</html>
